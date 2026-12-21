@@ -1,0 +1,4 @@
+package donnees
+
+class Bibliotheque {
+}
