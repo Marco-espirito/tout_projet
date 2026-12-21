@@ -1,0 +1,11 @@
+.env
+.venv/
+.pytest_cache/
+__pycache__/
+*.py[cod]
+*.db
+training*.log
+data/paysim_full/PS_20174392719_1491204439457_log.csv
+
+.vercel/
+.vercel-staging/

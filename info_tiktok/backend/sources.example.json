@@ -1,0 +1,23 @@
+[
+  {
+    "name": "BBC World",
+    "url": "https://www.bbc.com/news/world",
+    "rss_url": "https://feeds.bbci.co.uk/news/world/rss.xml",
+    "country": "GB",
+    "language": "en"
+  },
+  {
+    "name": "France 24 FR",
+    "url": "https://www.france24.com/fr/",
+    "rss_url": "https://www.france24.com/fr/rss",
+    "country": "FR",
+    "language": "fr"
+  },
+  {
+    "name": "RFI FR",
+    "url": "https://www.rfi.fr/fr/",
+    "rss_url": "https://www.rfi.fr/fr/rss",
+    "country": "FR",
+    "language": "fr"
+  }
+]

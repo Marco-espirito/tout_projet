@@ -1,0 +1,95 @@
+{
+  "selected_model": "random_forest",
+  "model_version": "20260825-101329",
+  "dataset_kind": "paysim",
+  "dataset_scope": "paysim_full",
+  "dataset_source": "D:\\scrapping\\risque_bancaire\\data\\paysim_full\\PS_20174392719_1491204439457_log.csv",
+  "dataset_size": 39963,
+  "fraud_rate": 0.2055,
+  "selection_metric": "pr_auc",
+  "false_negative_cost": 20,
+  "models": {
+    "logistic_regression": {
+      "pr_auc": 0.9888,
+      "roc_auc": 0.9859,
+      "precision": 0.8991,
+      "recall": 0.9994,
+      "f1": 0.9466,
+      "threshold": 0.159,
+      "business_cost": 194.0,
+      "confusion_matrix": {
+        "tn": 883,
+        "fp": 174,
+        "fn": 1,
+        "tp": 1551
+      }
+    },
+    "random_forest": {
+      "pr_auc": 1.0,
+      "roc_auc": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "threshold": 0.567,
+      "business_cost": 0.0,
+      "confusion_matrix": {
+        "tn": 1057,
+        "fp": 0,
+        "fn": 0,
+        "tp": 1552
+      }
+    },
+    "hist_gradient_boosting": {
+      "pr_auc": 0.9998,
+      "roc_auc": 0.9998,
+      "precision": 0.9987,
+      "recall": 1.0,
+      "f1": 0.9994,
+      "threshold": 0.05,
+      "business_cost": 2.0,
+      "confusion_matrix": {
+        "tn": 1055,
+        "fp": 2,
+        "fn": 0,
+        "tp": 1552
+      }
+    }
+  },
+  "final_test": {
+    "pr_auc": 1.0,
+    "roc_auc": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "threshold": 0.423,
+    "business_cost": 0.0,
+    "confusion_matrix": {
+      "tn": 618,
+      "fp": 0,
+      "fn": 0,
+      "tp": 1654
+    }
+  },
+  "source_metadata": {
+    "source_rows": 6362620,
+    "source_frauds": 8213,
+    "source_fraud_rate": 0.001290820448180152,
+    "sampled_rows": 39963,
+    "sampled_frauds": 8213,
+    "legitimate_sampling_rate": 0.005,
+    "max_step": 743,
+    "profiled_accounts": 39963,
+    "behavioral_features": [
+      "history_count_log",
+      "amount_to_history_mean",
+      "steps_since_previous_log",
+      "new_destination",
+      "cash_out_share",
+      "transfer_share",
+      "velocity_same_hour",
+      "velocity_24h",
+      "hour_pattern_deviation",
+      "transfer_then_cash_out"
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "dashboard-e-commerce",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "npm run prisma:generate --prefix server && npm run build --prefix server && npm run build --prefix client && npm run build --prefix vente -- --base=/boutique/ && node scripts/assemble-build.cjs",
+    "test": "npm test --prefix server"
+  },
+  "engines": {
+    "node": "24.x"
+  }
+}

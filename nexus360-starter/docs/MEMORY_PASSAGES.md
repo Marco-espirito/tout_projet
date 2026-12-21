@@ -1,0 +1,15 @@
+# Passages lexicaux avec positions
+
+La recherche privée ne fournit plus systématiquement les 350 premiers caractères d’une note. Elle choisit un passage proche des mots recherchés, y compris vers la fin d’un document importé. Le même sélecteur sert à l’aperçu de recherche et au contexte d’une nouvelle mission. Deux sources maximum, 350 caractères par passage et budgets de mission inchangés.
+
+Le sélecteur découpe les mots Unicode, conserve le budget de huit mots de recherche et privilégie une zone contenant plusieurs mots distincts. En cas d’égalité, il considère une fréquence plafonnée puis la première position. Une fenêtre glissante de 250 caractères réserve une marge pour le contexte autour des mots, dans un extrait final de 350 caractères maximum. Sans mot exact dans le corps, par exemple si seul le titre correspond, le début est utilisé. Il s’agit d’une heuristique lexicale déterministe, sans embeddings, analyse exhaustive ou garantie de pertinence factuelle.
+
+Les métadonnées `excerpt_start`, `excerpt_end`, `excerpt_total_chars` et `excerpt_version` accompagnent le texte. Les bornes API sont des indices de caractères Unicode, début inclus et fin exclue ; `content[start:end]` correspond exactement au passage fourni, sans ajout d’ellipse dans le texte source. L’interface les affiche à partir de 1. Elles concernent la version de note utilisée, pas nécessairement le fichier original si la note a été modifiée. Les passages peuvent commencer ou finir au milieu d’une phrase.
+
+Les nouveaux snapshots de mission figent texte, positions, provenance et empreinte de version. Les notes anciennes restent utilisables. Les snapshots historiques sans positions demeurent inchangés ; l’interface indique que la position n’a pas été enregistrée, sans reconstruire artificiellement un passage. Les continuations réutilisent toujours les sources et consignes figées, même après archivage ou modification d’une note. Les positions ne confèrent aucun droit d’accès supplémentaire.
+
+Après modification d’une note dans l’éditeur, l’aperçu courant retire ses anciennes positions. **Actualiser la mémoire** recalcule les résultats pour la requête ; les missions déjà créées gardent leurs passages précédents. Une simple confirmation ne modifie pas une version identique.
+
+Les contrôles propriétaire/confirmation/archivage, empreinte recomputée, CSRF, quotas, audit sans contenu et budget combiné de contexte sont conservés. Les sources restent des données non fiables et les profils sans outils. Aucun changement de schéma ni nouvelle dépendance : migration toujours `0012`, API `0.4.2+ai.passages.1`.
+
+Tests : `backend/tests/test_memory_passages.py`, reprise après archivage dans `test_mission_resume.py`, `frontend/tests/source-passage.test.mjs`, suites complètes et compilation. Recette réelle : `pytest 'backend/tests/manual_ollama_memory.py::test_real_local_confirmed_memory[late_document]' -q -s`, exclusivement sur PostgreSQL jetable 55439 avec Ollama local. Recette visuelle distincte : `output/validation/passage_fixture.py`, mission synthétique sur pile jetable 61881/61882 sans inférence.

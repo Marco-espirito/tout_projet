@@ -1,0 +1,91 @@
+services:
+  sandbox:
+    build: ./sandbox
+    network_mode: none
+    read_only: true
+    user: "1000:1000"
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 192m
+    memswap_limit: 192m
+    cpus: 0.75
+    pids_limit: 8
+    volumes:
+      - sandbox_ipc:/ipc
+    healthcheck:
+      test: ["CMD", "test", "-S", "/ipc/runner.sock"]
+      interval: 5s
+      timeout: 2s
+      retries: 5
+  parser:
+    build: ./parser
+    networks: [documents]
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,noexec,nosuid,nodev
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 480m
+    cpus: 1
+    pids_limit: 24
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?Copy .env.example to .env}
+      POSTGRES_USER: ${POSTGRES_USER:?Copy .env.example to .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy .env.example to .env}
+    volumes:
+      - nexus_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+  backend:
+    networks: [default, documents]
+    build: ./backend
+    environment:
+      NEXUS_JWT_SECRET: ${NEXUS_JWT_SECRET:?Generate a secret in .env}
+      NEXUS_COOKIE_SECURE: ${NEXUS_COOKIE_SECURE:-false}
+      POSTGRES_HOST: db
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      NEXUS_OLLAMA_URL: ${NEXUS_OLLAMA_URL:-http://host.docker.internal:11434}
+      NEXUS_OLLAMA_MODEL: ${NEXUS_OLLAMA_MODEL:-qwen2.5:3b}
+      NEXUS_AI_WORKER_ENABLED: ${NEXUS_AI_WORKER_ENABLED:-true}
+      NEXUS_ARCHIVE_PATH: /home/nexus/archive/reports.sqlite3
+    volumes:
+      - sandbox_ipc:/ipc:ro
+      - nexus_archive:/home/nexus/archive
+    mem_limit: 768m
+    cpus: 2
+    stop_grace_period: 45s
+    depends_on:
+      parser:
+        condition: service_started
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health/ready', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+  frontend:
+    build: ./frontend
+    mem_limit: 384m
+    cpus: 1
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:5173:5173"
+volumes:
+  nexus_db:
+  nexus_archive:
+  sandbox_ipc:
+networks:
+  documents:
+    internal: true

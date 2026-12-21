@@ -1,0 +1,28 @@
+/* Élargit le panneau de droite de GrapesJS (styles, traits, calques) */
+.gjs-pn-views-container {
+  width: 280px !important;
+}
+
+/* Décale la zone d'édition pour laisser la place au panneau élargi */
+.gjs-cv-canvas {
+  width: calc(100% - 280px) !important;
+}
+
+/* Élargit aussi la barre des onglets du panneau */
+.gjs-pn-views {
+  width: 280px !important;
+}
+
+/* Rend les libellés plus lisibles (évite le chevauchement) */
+.gjs-sm-label,
+.gjs-trt-trait__label,
+.gjs-label {
+  font-size: 11px !important;
+  white-space: normal !important;
+}
+
+/* Un peu d'air entre les champs */
+.gjs-sm-property,
+.gjs-trt-trait {
+  margin-bottom: 8px !important;
+}

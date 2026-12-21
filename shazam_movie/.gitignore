@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+data/index/
+data/uploads/
+
+# Vidéos de référence : gardées localement, pas versionnées (poids + droits d'auteur)
+data/movies/*
+!data/movies/.gitkeep
+

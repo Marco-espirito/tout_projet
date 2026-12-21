@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Sentinel, tableau de supervision de fraude bancaire" />
+  <title>Sentinel — Supervision fraude</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Sentinel, accueil"><span class="brand-mark">S</span><span>Sentinel</span></a>
+    <nav class="topnav" aria-label="Navigation principale"><a href="#investigation">Investigation</a><a href="#model-performance">Modèle</a><a id="auditLink" class="admin-only" href="#audit-section">Audit</a></nav>
+    <div class="system-state"><span></span>Moteur actif</div>
+    <span id="userBadge" class="user-badge"></span>
+    <button id="resetButton" class="ghost-button admin-only">Réinitialiser la démo</button>
+    <button id="logoutButton" class="ghost-button">Déconnexion</button>
+  </header>
+
+  <main>
+    <section class="intro">
+      <div>
+        <p class="eyebrow">Centre de contrôle / Temps réel</p>
+        <h1>Chaque alerte doit<br /><em>prouver son risque.</em></h1>
+      </div>
+      <p class="intro-copy">Sentinel priorise les transactions atypiques et montre les signaux derrière chaque score. La décision reste entre les mains de l’analyste.</p>
+    </section>
+
+    <section id="metrics" class="metrics" aria-label="Indicateurs"></section>
+    <section id="workflowMetrics" class="workflow-metrics" aria-label="Indicateurs opérationnels"></section>
+
+    <section id="investigation" class="workspace">
+      <div class="queue-panel">
+        <div class="section-heading">
+          <div><p class="eyebrow">File d’investigation</p><h2>Transactions récentes</h2></div>
+          <div class="filters" role="group" aria-label="Filtrer par risque">
+            <button class="filter active" data-score="0">Toutes</button>
+            <button class="filter" data-score="60">À risque</button>
+            <button class="filter" data-score="80">Critiques</button>
+          </div>
+          <div class="case-filters"><select id="statusFilter"><option value="">Tous les statuts</option><option value="new">Nouvelle</option><option value="assigned">Assignée</option><option value="in_progress">En cours</option><option value="escalated">Escaladée</option><option value="closed">Clôturée</option></select><select id="assigneeFilter"><option value="">Tous les analystes</option><option value="me">Mes dossiers</option><option value="unassigned">Non assignées</option></select><select id="priorityFilter"><option value="">Toutes priorités</option><option value="critical">Critique</option><option value="high">Haute</option><option value="medium">Moyenne</option><option value="low">Basse</option></select></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Risque</th><th>Transaction</th><th>Montant</th><th>Lieu</th><th>Statut</th></tr></thead>
+            <tbody id="transactions"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <aside id="detail" class="detail-panel" aria-live="polite">
+        <div class="empty-state"><span>↗</span><h2>Sélectionnez une transaction</h2><p>Les signaux de risque et les actions d’analyse apparaîtront ici.</p></div>
+      </aside>
+    </section>
+
+    <section id="model-performance" class="model-section" aria-labelledby="model-title">
+      <div class="model-heading">
+        <div><p class="eyebrow">Contrôle du modèle</p><h2 id="model-title">Performance et coût des erreurs</h2></div>
+        <p>Le modèle est jugé sur sa capacité à retrouver les fraudes rares. Le seuil choisi pénalise une fraude manquée vingt fois plus qu’un contrôle inutile.</p>
+      </div>
+      <div id="modelPerformance" class="model-content"><p class="detail-meta">Chargement des métriques…</p></div>
+    </section>
+    <section id="model-monitoring" class="model-section" aria-labelledby="monitoring-title">
+      <div class="model-heading">
+        <div><p class="eyebrow">Surveillance continue</p><h2 id="monitoring-title">Dérive et performance opérationnelle</h2></div>
+        <p>Comparaison chronologique des données et des scores. Les décisions analystes deviennent la vérité terrain lorsqu’un volume suffisant est disponible.</p>
+      </div>
+      <div id="modelMonitoring" class="monitoring-content"><p class="detail-meta">Calcul des indicateurs…</p></div>
+    </section>
+    <section id="audit-section" class="model-section admin-only" aria-labelledby="audit-title">
+      <div class="model-heading"><div><p class="eyebrow">Traçabilité</p><h2 id="audit-title">Journal d’audit</h2></div><p>Chaque décision analyste et action administrative est horodatée et attribuée.</p></div>
+      <div id="auditLog" class="audit-log"></div>
+    </section>
+  </main>
+  <div id="loginScreen" class="login-screen">
+    <form id="loginForm" class="login-card">
+      <span class="brand-mark">S</span><p class="eyebrow">Accès sécurisé</p><h2>Ouvrir Sentinel</h2>
+      <label>Identifiant<input id="username" name="username" autocomplete="username" required /></label>
+      <label>Mot de passe<input id="password" name="password" type="password" autocomplete="current-password" required /></label>
+      <p id="loginError" class="login-error" role="alert"></p>
+      <button class="login-button" type="submit">Se connecter</button>
+    </form>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

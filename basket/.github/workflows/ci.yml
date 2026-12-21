@@ -1,0 +1,10 @@
+name: BasketIQ
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build --target deps -t basket-tests .
+      - run: docker run --rm -v "$PWD:/app" -e OMP_NUM_THREADS=2 basket-tests python -m pytest -q
+      - run: docker compose build app

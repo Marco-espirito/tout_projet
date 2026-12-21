@@ -1,0 +1,8 @@
+# Reconnaissance par dialogue (transcription locale). Stack lourd, installé à part.
+#   pip install -r requirements-dialogue.txt
+# httpx est déjà tiré par faster-whisper (utilisé aussi pour Wikiquote/TMDB).
+faster-whisper>=1.2.0
+# Téléchargement d'un lien (TikTok, YouTube…) pour la reconnaissance par dialogue.
+yt-dlp>=2025.1.1
+# Identification du film par IA (Claude), optionnelle : active si ANTHROPIC_API_KEY.
+anthropic>=0.116.0

@@ -1,0 +1,54 @@
+# Node.js
+node_modules/
+dist/
+build/
+.next/
+.pnpm-store/
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+.mypy_cache/
+.pytest_cache/
+
+# Informations sensibles
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Bases de données
+*.db
+*.sqlite
+*.sqlite3
+
+# Archives
+*.zip
+*.rar
+*.7z
+
+# Environnements de développement
+.idea/
+.vscode/
+*.iml
+.gradle/
+
+# Modèles et exécutables
+.runtime/
+.video-runtime/
+*.exe
+*.dll
+*.gguf
+
+# Profils de navigation
+browser_*/
+
+# Logs
+*.log
+.openai/
+.fraud-project-staging/
+/projet_scrapping/data/
+/nexus360-starter/output/

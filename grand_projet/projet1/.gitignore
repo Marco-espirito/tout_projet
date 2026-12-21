@@ -1,0 +1,6 @@
+server/.env 
+.envnode_modules/ 
+server/node_modules/ 
+.env 
+server/.env 
+**/.env 

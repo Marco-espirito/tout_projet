@@ -1,0 +1,9 @@
+__pycache__
+.pytest_cache
+.ruff_cache
+.mypy_cache
+.env
+*.db
+.test-tmp*/
+.test-*.sql
+.preview-media/

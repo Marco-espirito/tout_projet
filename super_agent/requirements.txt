@@ -1,0 +1,7 @@
+langchain
+langchain-core
+langchain-community
+langchain-google-genai
+langgraph
+ddgs
+pydantic>=2,<3

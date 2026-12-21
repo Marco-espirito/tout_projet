@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "fastapi",
+  "buildCommand": "python -m scripts.prepare_vercel",
+  "crons": [
+    {
+      "path": "/api/cron/monitoring",
+      "schedule": "0 6 * * *"
+    }
+  ]
+}

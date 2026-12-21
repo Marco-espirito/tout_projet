@@ -1,0 +1,13 @@
+[project]
+name = "salesboard"
+version = "1.0.0"
+description = "Django sales dashboard"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "Django==5.2.8",
+    "dj-database-url==3.0.1",
+    "gunicorn==23.0.0",
+    "psycopg[binary]==3.2.10",
+    "typing_extensions==4.16.0",
+    "whitenoise==6.9.0",
+]

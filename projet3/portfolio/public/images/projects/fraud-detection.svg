@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">Visualisation de détection de fraude bancaire</title>
+  <desc id="desc">Réseau de transactions bancaires avec une opération à risque mise en évidence.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#071923"/>
+      <stop offset="1" stop-color="#102c35"/>
+    </linearGradient>
+    <radialGradient id="alert">
+      <stop stop-color="#fb7185" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#fb7185" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="glow"><feGaussianBlur stdDeviation="8"/></filter>
+  </defs>
+  <rect width="1200" height="700" fill="url(#bg)"/>
+  <g opacity=".18" stroke="#67e8f9">
+    <path d="M0 92h1200M0 202h1200M0 312h1200M0 422h1200M0 532h1200M0 642h1200"/>
+    <path d="M105 0v700M285 0v700M465 0v700M645 0v700M825 0v700M1005 0v700"/>
+  </g>
+  <g fill="none" stroke="#5eead4" stroke-width="3" opacity=".52">
+    <path d="M160 415L355 250 565 365 790 175 1010 330"/>
+    <path d="M355 250L470 125M565 365L720 535M790 175L930 85" stroke-dasharray="9 13"/>
+  </g>
+  <circle cx="790" cy="175" r="130" fill="url(#alert)" filter="url(#glow)"/>
+  <g fill="#99f6e4" stroke="#071923" stroke-width="12">
+    <circle cx="160" cy="415" r="20"/><circle cx="355" cy="250" r="20"/><circle cx="565" cy="365" r="20"/>
+    <circle cx="470" cy="125" r="15"/><circle cx="720" cy="535" r="15"/><circle cx="930" cy="85" r="15"/><circle cx="1010" cy="330" r="20"/>
+  </g>
+  <circle cx="790" cy="175" r="31" fill="#fb7185" stroke="#fecdd3" stroke-width="7"/>
+  <circle cx="790" cy="175" r="63" fill="none" stroke="#fb7185" stroke-width="3" stroke-dasharray="8 12"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+    <text x="72" y="92" fill="#a5f3fc" font-size="21" letter-spacing="5">TRANSACTION MONITOR</text>
+    <text x="72" y="128" fill="#fff" font-size="42" font-weight="700">RISK SIGNAL / 094</text>
+    <text x="842" y="186" fill="#fecdd3" font-size="20" font-weight="700">ANOMALIE</text>
+    <text x="842" y="216" fill="#fff" opacity=".64" font-size="16">score 0.94 · contrôle requis</text>
+  </g>
+</svg>

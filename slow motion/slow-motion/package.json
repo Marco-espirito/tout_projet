@@ -1,0 +1,1 @@
+{"name":"slow-motion-retrospective","version":"1.0.0","private":true,"scripts":{"dev":"node server.cjs","start":"node server.cjs","check":"node --check dist/app.js"}}

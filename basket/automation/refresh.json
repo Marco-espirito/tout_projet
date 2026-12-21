@@ -1,0 +1,10 @@
+{
+  "name":"BasketIQ • actualiser les données",
+  "active":false,
+  "nodes":[
+    {"parameters":{"rule":{"interval":[{"field":"hours","hoursInterval":1}]}},"name":"Toutes les heures","type":"n8n-nodes-base.scheduleTrigger","typeVersion":1.2,"position":[0,0],"id":"schedule"},
+    {"parameters":{"method":"POST","url":"http://host.docker.internal:8096/api/refresh","options":{}},"name":"Actualiser","type":"n8n-nodes-base.httpRequest","typeVersion":4.2,"position":[260,0],"id":"refresh"}
+  ],
+  "connections":{"Toutes les heures":{"main":[[{"node":"Actualiser","type":"main","index":0}]]}},
+  "settings":{"executionOrder":"v1"}
+}

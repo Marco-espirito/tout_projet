@@ -1,0 +1,12 @@
+.env
+__pycache__/
+.pytest_cache/
+.venv/
+*.pyc
+node_modules/
+dist/
+*.db
+*.dump
+*.sql
+*.backup
+output/validation/*-fixture.json

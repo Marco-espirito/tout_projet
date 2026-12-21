@@ -1,0 +1,17 @@
+# Validation automatique du dépôt
+
+Le workflow `.github/workflows/ci.yml` prépare les vérifications lors d’une pull request, d’un push sur `main` ou `codex/**`, ou d’un déclenchement manuel. Le fichier est local tant qu’il n’est pas publié avec les changements ; aucun succès d’exécution distante n’est revendiqué.
+
+Deux jobs indépendants utilisent Ubuntu 24.04 : Python 3.12 pour les suites SQLite puis PostgreSQL 16, Node 22 pour les tests des clients privés et la compilation TypeScript/Vite. PostgreSQL est un service jetable du runner, avec des identifiants synthétiques inscrits dans le workflow. Chaque test y dispose encore d’un schéma isolé. Les tests de migration, préservation des données, permissions et verrous font partie des suites existantes. Aucun accès à la base locale, `.env`, sauvegarde, secret du dépôt ou modèle Ollama n’est requis.
+
+Les générations automatiques sont simulées explicitement. Les recettes manuelles `manual_ollama_*.py` sont exclues de la collecte par défaut et restent à exécuter sur un poste autorisé avec un modèle local. Une CI verte ne démontre ni génération réelle, ni qualité factuelle d’une réponse, ni sécurité de production.
+
+Le jeton est limité à `contents: read`, les identifiants Git ne sont pas conservés après checkout et les trois actions officielles sont figées sur des SHA complets vérifiés à l’ajout. Pas de `pull_request_target`, publication, déploiement, accès aux secrets ou artefact de données privées. Les jobs ont un délai et une nouvelle exécution remplace la précédente sur la même référence.
+
+Les dépendances Python et images de base conservent leurs plages actuelles ; la CI ne constitue pas un verrouillage complet. Les dépendances npm utilisent le lockfile existant. SCA/SAST, scan de secrets, SBOM, vérification des images et règles de protection de branche restent à ajouter. Aucun réglage GitHub ni service payant n’a été activé par ce fichier.
+
+Sources officielles consultées pour les versions et paramètres des actions : [checkout](https://github.com/actions/checkout), [setup-python](https://github.com/actions/setup-python), [setup-node](https://github.com/actions/setup-node). Les SHA des tags v7 ont aussi été vérifiés avec `git ls-remote`.
+
+Validation locale du workflow : lecture YAML, contrôles des droits et SHA complets, puis `actionlint` avec intégrations shellcheck/pyflakes de son [image officielle](https://github.com/rhysd/actionlint/blob/main/docs/usage.md#docker), sans erreur. Commande PowerShell : `Get-Content -Raw .github/workflows/ci.yml | docker run --rm -i rhysd/actionlint:latest -color -`. Cette image est un outil ponctuel de développement, absent de l’application et du workflow.
+
+Les suites ont également été exécutées dans les images Linux Python 3.12/Node 22 du projet : PostgreSQL 197 réussis/1 ignoré, SQLite 186 réussis/12 ignorés, frontend 66 réussis et compilation réussie. Le premier passage SQLite a révélé une hypothèse temporelle fragile dans un test SSE historique : un commentaire heartbeat déjà en attente était pris pour un nouvel événement. Le test force désormais ce commentaire sans contenu privé puis vérifie la réauthentification/perte d’accès au prochain événement ; le code du flux et ses protections restent inchangés. La suite SQLite complète a ensuite réussi. Cette vérification locale des commandes n’est pas une exécution du workflow sur les runners GitHub.

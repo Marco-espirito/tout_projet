@@ -1,0 +1,188 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  MEMBER
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  password  String
+  role      Role     @default(MEMBER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Verrouillage de compte après échecs de connexion répétés
+  loginAttempts Int       @default(0)
+  lockedUntil   DateTime?
+
+  // Suppression logique (soft delete) — préserve les références FK
+  // (audit logs, historique de statut) tout en désactivant le compte.
+  deletedAt DateTime?
+
+  // Double authentification (TOTP). totpSecret est posé lors du setup mais
+  // 2FA n'est réellement active qu'après vérification d'un premier code.
+  totpSecret  String?
+  totpEnabled Boolean @default(false)
+
+  // Trace de l'admin qui a créé ce membre
+  createdById String?
+  createdBy   User?    @relation("CreatedMembers", fields: [createdById], references: [id])
+  members     User[]   @relation("CreatedMembers")
+  orderStatusChanges OrderStatusHistory[]
+  auditLogs          AuditLog[]
+  refreshTokens      RefreshToken[]
+}
+
+// Refresh tokens stockés côté serveur pour permettre la révocation
+// On stocke le jti (JWT ID) et non le token brut.
+model RefreshToken {
+  id         String    @id @default(cuid())
+  jti        String    @unique          // identifiant unique embarqué dans le JWT
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt  DateTime
+  revokedAt  DateTime?                  // null = actif, non-null = révoqué
+  createdAt  DateTime  @default(now())
+  lastUsedAt DateTime  @default(now())  // mis à jour à chaque refresh
+  userAgent  String?                    // navigateur / OS de l'appareil
+  ipAddress  String?                    // adresse IP de connexion
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+enum OrderStatus {
+  PENDING
+  PAID
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+model Product {
+  id         String      @id @default(cuid())
+  name       String
+  price      Int // prix en centimes (évite les flottants)
+  stock      Int         @default(0)
+  initialStock Int       @default(0)
+  category   String?
+  createdAt  DateTime    @default(now())
+  orderItems OrderItem[]
+  stockMovements StockMovement[]
+}
+
+enum StockMovementType {
+  STOCK_ADDED        // Ajout de stock
+  STOCK_REMOVED      // Retrait de stock
+  SALE               // Vente via commande
+  RETURN             // Retour produit
+  MANUAL_CORRECTION  // Correction manuelle
+}
+
+// Historique des mouvements de stock d'un produit.
+model StockMovement {
+  id         String            @id @default(cuid())
+  productId  String
+  product    Product           @relation(fields: [productId], references: [id], onDelete: Cascade)
+  type       StockMovementType
+  quantity   Int // signé : positif = entrée, négatif = sortie
+  stockAfter Int? // stock résultant (null pour les mouvements historiques rétro-générés)
+  reason     String?
+  userId     String? // auteur (null = automatique / système)
+  createdAt  DateTime          @default(now())
+
+  @@index([productId])
+  @@index([createdAt])
+}
+
+model Order {
+  id        String      @id @default(cuid())
+  customer  String // nom du client (simplifié)
+  status    OrderStatus @default(PAID)
+  total     Int // total en centimes
+  createdAt DateTime    @default(now())
+  items     OrderItem[]
+  statusHistory OrderStatusHistory[]
+}
+
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+  quantity  Int
+  unitPrice Int // prix au moment de la commande (centimes)
+}
+
+enum AuditAction {
+  CREATE
+  UPDATE
+  DELETE
+}
+
+enum AuditEntity {
+  PRODUCT
+  MEMBER
+}
+
+model AuditLog {
+  id          String      @id @default(cuid())
+  action      AuditAction
+  entity      AuditEntity
+  entityId    String
+  entityLabel String      // nom/email au moment de l'action (persiste si l'entité est supprimée)
+  metadata    Json?       // diff optionnel { field: { from: x, to: y } }
+  userId      String
+  user        User        @relation(fields: [userId], references: [id])
+  createdAt   DateTime    @default(now())
+
+  @@index([entity, entityId])
+  @@index([userId])
+  @@index([createdAt])
+}
+
+// Journal des événements d'authentification (détection d'attaques :
+// brute-force, connexions suspectes…). Découplé de AuditLog car il n'y a
+// pas toujours d'utilisateur authentifié (échec de login) et on veut
+// conserver l'IP / le user-agent comme champs de premier niveau.
+enum AuthEventType {
+  LOGIN_SUCCESS
+  LOGIN_FAILED
+  LOGOUT
+  ACCOUNT_LOCKED
+}
+
+model AuthEvent {
+  id        String        @id @default(cuid())
+  type      AuthEventType
+  email     String // email tenté (toujours renseigné)
+  userId    String? // utilisateur concerné si trouvé (pas de FK : durable)
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime      @default(now())
+
+  @@index([email])
+  @@index([type])
+  @@index([createdAt])
+}
+
+model OrderStatusHistory {
+  id        String      @id @default(cuid())
+  orderId   String
+  order     Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  fromStatus OrderStatus
+  toStatus   OrderStatus
+  changedById String
+  changedBy   User      @relation(fields: [changedById], references: [id])
+  createdAt DateTime    @default(now())
+}
